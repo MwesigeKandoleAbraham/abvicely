@@ -1,0 +1,8 @@
+import 'package:advicely_main/pages/conseil_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+Future<void> main() async {
+  await dotenv.load(fileName: '.env');
+  runApp(MaterialApp(title: "AdviceLy", home: ConseilPage()));
+}
