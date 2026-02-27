@@ -12,5 +12,29 @@ Future<Conseil> genererConseil() async {
   final json =
       jsonDecode(utf8.decode(reponse.bodyBytes))
           as Map; // L'api ne retourne une liste dans ce cas présent.
+  
+  final anglais = json["advice"] as String;
+  final fracais = await _translateToFrench(anglais);
+  json["advice"] = fracais;
+
   return Conseil.fromJSON(json);
+}
+
+/// Appel simple à un service de traduction public (MyMemory)
+Future<String> _translateToFrench(String text) async {
+  try {
+    final uri = Uri.parse(
+      'https://api.mymemory.translated.net/get?langpair=en|fr&q=${Uri.encodeComponent(text)}',
+    );
+    final res = await http.get(uri);
+    if (res.statusCode == 200) {
+      final map = jsonDecode(res.body) as Map;
+      final translated = map['responseData']?['translatedText'] as String?;
+      if (translated != null && translated.isNotEmpty) {
+        return translated;
+      }
+    }
+  } catch (_) {}
+  // en cas d'erreur on retourne le texte original
+  return text;
 }
